@@ -1,0 +1,465 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Cadence Summit 2027</title>
+<script src="https://cdn.tailwindcss.com"></script>
+<script defer src="https://cdnjs.cloudflare.com/ajax/libs/alpinejs/3.13.5/cdn.min.js"></script>
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/aos/2.3.4/aos.css"/>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/aos/2.3.4/aos.js"></script>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Sora:wght@400;500;600;700;800&family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --ink:#10131C;
+    --panel:#191E30;
+    --panel-2:#222945;
+    --paper:#EDEFF5;
+    --amber:#FFB547;
+    --teal:#3FB8AF;
+    --coral:#FF6B57;
+    --line: rgba(237,239,245,0.12);
+  }
+  *{box-sizing:border-box;}
+  html{scroll-behavior:smooth;}
+  body{ background:var(--ink); color:var(--paper); font-family:'Inter',sans-serif; }
+  .font-display{ font-family:'Sora',sans-serif; }
+  .font-mono{ font-family:'JetBrains Mono',monospace; }
+  .hairline{ border-color: var(--line); }
+
+  .grid-bg{
+    background-image:
+      linear-gradient(var(--line) 1px, transparent 1px),
+      linear-gradient(90deg, var(--line) 1px, transparent 1px);
+    background-size: 64px 64px;
+    -webkit-mask-image: radial-gradient(ellipse 80% 60% at 50% 0%, black 30%, transparent 75%);
+    mask-image: radial-gradient(ellipse 80% 60% at 50% 0%, black 30%, transparent 75%);
+  }
+
+  .btn-primary{
+    background:var(--amber); color:var(--ink);
+    transition: transform .18s ease, background .18s ease;
+  }
+  .btn-primary:hover{ background:#FFC873; transform: translateY(-2px); }
+
+  .btn-outline{
+    border:1px solid var(--paper); color: var(--paper);
+    transition: all .18s ease;
+  }
+  .btn-outline:hover{ background:var(--paper); color:var(--ink); }
+
+  /* Split-flap board */
+  .flap{
+    background:var(--panel-2);
+    border:1px solid var(--line);
+    border-radius:3px;
+    position:relative;
+    overflow:hidden;
+  }
+  .flap::after{
+    content:"";
+    position:absolute; left:0; right:0; top:50%;
+    height:1px; background:rgba(0,0,0,0.5);
+  }
+  .flap-char{
+    font-family:'JetBrains Mono',monospace;
+    display:flex; align-items:center; justify-content:center;
+    color:var(--amber);
+  }
+
+  .track-pill{
+    font-family:'JetBrains Mono',monospace;
+    font-size:10px;
+    letter-spacing:0.05em;
+  }
+
+  .day-tab{ transition: all .2s ease; border-bottom:2px solid transparent; }
+  .day-tab.active{ border-bottom:2px solid var(--amber); color:var(--amber); }
+
+  .ticket-card{ transition: transform .2s ease, border-color .2s ease; }
+  .ticket-card:hover{ transform: translateY(-4px); }
+  .ticket-card.selected{ border-color: var(--amber); }
+
+  /* Fake QR pattern, purely decorative */
+  .qr-grid{ display:grid; grid-template-columns:repeat(9,1fr); gap:2px; }
+  .qr-cell{ aspect-ratio:1; background:var(--ink); border-radius:1px; }
+  .qr-cell.off{ background:transparent; }
+
+  .badge-card{
+    background: linear-gradient(155deg, var(--panel-2), var(--panel));
+    border:1px solid var(--line);
+  }
+
+  .accordion-icon{ transition: transform .2s ease; }
+  .accordion-open .accordion-icon{ transform: rotate(45deg); }
+
+  ::selection{ background: var(--amber); color: var(--ink); }
+  input:focus, select:focus, button:focus-visible, a:focus-visible{
+    outline:1.5px solid var(--amber); outline-offset:2px;
+  }
+  [x-cloak]{ display:none !important; }
+
+  @media (prefers-reduced-motion: reduce){
+    .ticket-card, .btn-primary{ transition:none !important; }
+  }
+</style>
+</head>
+<body x-data="app()" x-init="init()" class="antialiased">
+
+<!-- NAV -->
+<header class="fixed top-0 left-0 right-0 z-50 hairline border-b bg-[var(--ink)]/90 backdrop-blur">
+  <div class="max-w-7xl mx-auto px-5 md:px-8 h-16 flex items-center justify-between">
+    <a href="#top" class="font-display text-xl font-bold flex items-center gap-2">
+      <span class="w-7 h-7 rounded bg-[var(--amber)] text-[var(--ink)] flex items-center justify-center font-mono text-xs font-bold">CD</span>
+      Cadence
+    </a>
+    <nav class="hidden md:flex items-center gap-8 text-sm text-[var(--paper)]/70">
+      <a href="#schedule" class="hover:text-[var(--amber)]">Schedule</a>
+      <a href="#speakers" class="hover:text-[var(--amber)]">Speakers</a>
+      <a href="#tickets" class="hover:text-[var(--amber)]">Tickets</a>
+      <a href="#venue" class="hover:text-[var(--amber)]">Venue</a>
+      <a href="#faq" class="hover:text-[var(--amber)]">FAQ</a>
+    </nav>
+    <button @click="scrollTo('tickets')" class="btn-primary text-sm font-semibold px-4 py-2 rounded">Get tickets</button>
+  </div>
+</header>
+
+<!-- HERO -->
+<section id="top" class="grid-bg pt-32 pb-20 relative">
+  <div class="max-w-7xl mx-auto px-5 md:px-8">
+    <div class="max-w-3xl" data-aos="fade-up">
+      <p class="font-mono text-xs uppercase tracking-[0.3em] text-[var(--teal)] mb-5">12–14 March 2027 · Bengaluru</p>
+      <h1 class="font-display text-5xl md:text-7xl font-bold leading-[1.03] tracking-tight">
+        Three days on the<br>craft of building.
+      </h1>
+      <p class="mt-6 text-lg text-[var(--paper)]/65 max-w-xl">Cadence brings 2,400 engineers, designers, and founders together for talks, workshops, and the kind of hallway conversations that change a roadmap.</p>
+      <div class="mt-9 flex flex-wrap gap-4">
+        <button @click="scrollTo('tickets')" class="btn-primary rounded px-6 py-3.5 font-semibold">Get your pass</button>
+        <button @click="scrollTo('schedule')" class="btn-outline rounded px-6 py-3.5 font-semibold">View schedule</button>
+      </div>
+    </div>
+
+    <!-- Countdown -->
+    <div class="mt-16 flex flex-wrap gap-3 md:gap-4" data-aos="fade-up" data-aos-delay="150">
+      <template x-for="unit in countdownUnits" :key="unit.label">
+        <div class="flap w-[76px] md:w-[92px] h-[92px] md:h-[108px] flex flex-col">
+          <div class="flap-char flex-1 text-3xl md:text-4xl font-bold" x-text="unit.value"></div>
+          <div class="font-mono text-[9px] uppercase tracking-widest text-center pb-2 text-[var(--paper)]/50" x-text="unit.label"></div>
+        </div>
+      </template>
+    </div>
+  </div>
+</section>
+
+<!-- STATS STRIP -->
+<div class="hairline border-y">
+  <div class="max-w-7xl mx-auto px-5 md:px-8 py-5 grid grid-cols-2 md:grid-cols-4 gap-6">
+    <div><p class="font-display text-2xl font-bold text-[var(--amber)]">3</p><p class="font-mono text-[11px] text-[var(--paper)]/55 uppercase tracking-wide">Days</p></div>
+    <div><p class="font-display text-2xl font-bold text-[var(--amber)]">64</p><p class="font-mono text-[11px] text-[var(--paper)]/55 uppercase tracking-wide">Sessions</p></div>
+    <div><p class="font-display text-2xl font-bold text-[var(--amber)]">80+</p><p class="font-mono text-[11px] text-[var(--paper)]/55 uppercase tracking-wide">Speakers</p></div>
+    <div><p class="font-display text-2xl font-bold text-[var(--amber)]">2,400</p><p class="font-mono text-[11px] text-[var(--paper)]/55 uppercase tracking-wide">Attendees</p></div>
+  </div>
+</div>
+
+<!-- SCHEDULE / SPLIT-FLAP BOARD -->
+<section id="schedule" class="py-24 max-w-7xl mx-auto px-5 md:px-8">
+  <div class="flex flex-col md:flex-row md:items-end justify-between gap-5 mb-10" data-aos="fade-up">
+    <div>
+      <p class="font-mono text-xs uppercase tracking-[0.3em] text-[var(--teal)] mb-3">Departures board</p>
+      <h2 class="font-display text-4xl font-bold tracking-tight">The full schedule.</h2>
+    </div>
+    <div class="flex gap-1 font-mono text-sm">
+      <template x-for="d in days" :key="d.id">
+        <button @click="activeDay=d.id" class="day-tab px-4 py-2" :class="activeDay===d.id && 'active'" x-text="d.label"></button>
+      </template>
+    </div>
+  </div>
+
+  <div class="hairline border rounded-md overflow-hidden">
+    <div class="grid grid-cols-[80px_1fr_1fr_1fr] bg-[var(--panel)] font-mono text-[10px] uppercase tracking-widest text-[var(--paper)]/50 px-4 py-3 hairline border-b">
+      <span>Time</span><span>Systems track</span><span>Design track</span><span>Product track</span>
+    </div>
+    <template x-for="(slot,i) in currentSchedule" :key="i">
+      <div class="grid grid-cols-[80px_1fr_1fr_1fr] px-4 py-4 hairline border-b items-center text-sm" :class="i%2===0 ? 'bg-[var(--panel)]/40' : ''">
+        <span class="font-mono text-xs text-[var(--paper)]/60" x-text="slot.time"></span>
+        <template x-for="track in ['systems','design','product']" :key="track">
+          <div class="pr-3">
+            <template x-if="slot[track]">
+              <div>
+                <p class="font-medium text-[var(--paper)]" x-text="slot[track].title"></p>
+                <p class="font-mono text-[10px] text-[var(--paper)]/45 mt-0.5" x-text="slot[track].speaker"></p>
+              </div>
+            </template>
+            <template x-if="!slot[track]">
+              <span class="font-mono text-[10px] text-[var(--paper)]/25 italic" x-text="slot.spanLabel || ''"></span>
+            </template>
+          </div>
+        </template>
+      </div>
+    </template>
+  </div>
+</section>
+
+<!-- SPEAKERS -->
+<section id="speakers" class="py-24 bg-[var(--panel)]">
+  <div class="max-w-7xl mx-auto px-5 md:px-8">
+    <p class="font-mono text-xs uppercase tracking-[0.3em] text-[var(--teal)] mb-3" data-aos="fade-up">On stage</p>
+    <h2 class="font-display text-4xl font-bold tracking-tight mb-12" data-aos="fade-up">80 people worth listening to.</h2>
+    <div class="grid grid-cols-2 md:grid-cols-4 gap-5">
+      <template x-for="(s,i) in speakers" :key="s.name">
+        <div class="bg-[var(--panel-2)] hairline border rounded-md p-5" data-aos="fade-up" :data-aos-delay="i*60">
+          <div class="w-14 h-14 rounded-full flex items-center justify-center font-display font-bold text-lg mb-4" :style="'background:'+s.color+'; color:var(--ink)'" x-text="s.initials"></div>
+          <p class="font-semibold text-sm" x-text="s.name"></p>
+          <p class="font-mono text-[11px] text-[var(--paper)]/50 mt-1" x-text="s.role"></p>
+          <span class="track-pill inline-block mt-3 px-2 py-1 rounded" :style="'background:'+s.trackColor+'22; color:'+s.trackColor" x-text="s.track"></span>
+        </div>
+      </template>
+    </div>
+  </div>
+</section>
+
+<!-- TICKETS -->
+<section id="tickets" class="py-24 max-w-7xl mx-auto px-5 md:px-8">
+  <p class="font-mono text-xs uppercase tracking-[0.3em] text-[var(--teal)] mb-3" data-aos="fade-up">Passes</p>
+  <h2 class="font-display text-4xl font-bold tracking-tight mb-12" data-aos="fade-up">Pick your pass.</h2>
+
+  <div class="grid md:grid-cols-3 gap-6">
+    <template x-for="(t,i) in tickets" :key="t.id">
+      <div class="ticket-card hairline border-2 rounded-md p-7 flex flex-col" :class="selectedTicket===t.id ? 'selected' : ''" data-aos="fade-up" :data-aos-delay="i*80">
+        <span x-show="t.badge" class="font-mono text-[10px] uppercase tracking-widest text-[var(--amber)] mb-3" x-text="t.badge"></span>
+        <h3 class="font-display text-xl font-bold" x-text="t.name"></h3>
+        <p class="text-sm text-[var(--paper)]/55 mt-1 mb-5" x-text="t.desc"></p>
+        <p class="font-display text-3xl font-bold mb-6"><span x-text="'₹'+t.price"></span><span class="text-sm font-normal text-[var(--paper)]/45" x-text="t.priceNote"></span></p>
+        <ul class="space-y-2.5 text-sm mb-8 flex-1">
+          <template x-for="f in t.features" :key="f">
+            <li class="flex gap-2"><span class="text-[var(--teal)]">✓</span><span x-text="f"></span></li>
+          </template>
+        </ul>
+        <button @click="selectedTicket=t.id; bookingOpen=true" class="rounded py-3 font-semibold" :class="t.badge ? 'btn-primary' : 'btn-outline'" x-text="'Select ' + t.name"></button>
+      </div>
+    </template>
+  </div>
+</section>
+
+<!-- QR CHECK-IN -->
+<section class="py-24 bg-[var(--panel)]">
+  <div class="max-w-7xl mx-auto px-5 md:px-8 grid md:grid-cols-2 gap-14 items-center">
+    <div data-aos="fade-right">
+      <p class="font-mono text-xs uppercase tracking-[0.3em] text-[var(--teal)] mb-3">At the door</p>
+      <h2 class="font-display text-4xl font-bold tracking-tight mb-5">Your badge is your ticket.</h2>
+      <p class="text-[var(--paper)]/65 max-w-md mb-8">Every pass generates a unique QR badge. Show it at any entrance for check-in — no printed tickets, no queueing at a desk.</p>
+      <ul class="space-y-4">
+        <li class="flex gap-4"><div class="w-8 h-8 shrink-0 rounded-full border-2 border-[var(--teal)] flex items-center justify-center font-mono text-xs text-[var(--teal)] font-bold">1</div><div><p class="font-semibold">Book your pass</p><p class="text-sm text-[var(--paper)]/55">Confirmation and badge arrive by email instantly.</p></div></li>
+        <li class="flex gap-4"><div class="w-8 h-8 shrink-0 rounded-full border-2 border-[var(--teal)] flex items-center justify-center font-mono text-xs text-[var(--teal)] font-bold">2</div><div><p class="font-semibold">Scan on arrival</p><p class="text-sm text-[var(--paper)]/55">Any of our 6 entrance lanes reads your badge in under a second.</p></div></li>
+        <li class="flex gap-4"><div class="w-8 h-8 shrink-0 rounded-full border-2 border-[var(--teal)] flex items-center justify-center font-mono text-xs text-[var(--teal)] font-bold">3</div><div><p class="font-semibold">Walk in</p><p class="text-sm text-[var(--paper)]/55">Your badge re-scans at workshop doors with limited capacity.</p></div></li>
+      </ul>
+    </div>
+
+    <div class="badge-card rounded-lg p-7 max-w-sm mx-auto rotate-[-1.5deg] shadow-[8px_8px_0_rgba(0,0,0,0.3)]" data-aos="fade-left">
+      <div class="flex justify-between items-start mb-6">
+        <div>
+          <p class="font-mono text-[10px] text-[var(--paper)]/50 uppercase tracking-widest">Cadence 2027</p>
+          <p class="font-display font-bold text-lg mt-1" x-text="guestName || 'Your Name'"></p>
+          <p class="font-mono text-[11px] text-[var(--amber)] mt-1" x-text="tickets.find(t=>t.id===selectedTicket)?.name || 'General Admission'"></p>
+        </div>
+        <span class="font-mono text-[10px] text-[var(--paper)]/40" x-text="'#CD-'+badgeId"></span>
+      </div>
+      <div class="bg-[var(--paper)] rounded p-3 w-32 mx-auto">
+        <div class="qr-grid" x-html="qrPattern"></div>
+      </div>
+      <p class="text-center font-mono text-[10px] text-[var(--paper)]/40 mt-4">Scan at any entrance lane</p>
+    </div>
+  </div>
+</section>
+
+<!-- VENUE -->
+<section id="venue" class="py-24 max-w-7xl mx-auto px-5 md:px-8">
+  <div class="grid md:grid-cols-2 gap-14 items-center">
+    <div data-aos="fade-right">
+      <p class="font-mono text-xs uppercase tracking-[0.3em] text-[var(--teal)] mb-3">Venue</p>
+      <h2 class="font-display text-4xl font-bold tracking-tight mb-5">KTPO Convention Centre, Bengaluru</h2>
+      <p class="text-[var(--paper)]/65 max-w-md mb-6">Whitefield, Bengaluru — five minutes from the Whitefield metro, with four halls, twelve breakout rooms, and space for 2,400.</p>
+      <ul class="space-y-3 font-mono text-sm text-[var(--paper)]/60">
+        <li>→ Nearest metro: Whitefield (Purple Line), 5 min walk</li>
+        <li>→ On-site parking for 800 vehicles</li>
+        <li>→ Partner hotels within 10 min, listed after checkout</li>
+      </ul>
+    </div>
+    <div class="hairline border rounded-md aspect-video bg-[var(--panel)] grid-bg flex items-center justify-center" data-aos="fade-left">
+      <p class="font-mono text-xs text-[var(--paper)]/40">Map preview</p>
+    </div>
+  </div>
+</section>
+
+<!-- SPONSORS -->
+<div class="hairline border-y py-10">
+  <div class="max-w-7xl mx-auto px-5 md:px-8">
+    <p class="font-mono text-[11px] uppercase tracking-widest text-[var(--paper)]/40 text-center mb-6">Backed by</p>
+    <div class="flex flex-wrap justify-center gap-x-12 gap-y-4 font-display font-bold text-xl text-[var(--paper)]/40">
+      <span>Northbeam</span><span>Fluent Labs</span><span>Verge</span><span>Kernel&Co</span><span>Latitude</span>
+    </div>
+  </div>
+</div>
+
+<!-- FAQ -->
+<section id="faq" class="py-24 max-w-4xl mx-auto px-5 md:px-8">
+  <p class="font-mono text-xs uppercase tracking-[0.3em] text-[var(--teal)] mb-3" data-aos="fade-up">Questions</p>
+  <h2 class="font-display text-4xl font-bold tracking-tight mb-10" data-aos="fade-up">FAQ</h2>
+  <div class="space-y-3">
+    <template x-for="(f,i) in faqs" :key="f.q">
+      <div class="hairline border rounded-md overflow-hidden" :class="openFaq===i && 'accordion-open'" data-aos="fade-up" :data-aos-delay="i*50">
+        <button @click="openFaq = openFaq===i ? null : i" class="w-full flex items-center justify-between px-5 py-4 text-left font-medium">
+          <span x-text="f.q"></span>
+          <span class="accordion-icon font-mono text-xl text-[var(--amber)]">+</span>
+        </button>
+        <div x-show="openFaq===i" x-collapse class="px-5 pb-4 text-sm text-[var(--paper)]/60" x-text="f.a"></div>
+      </div>
+    </template>
+  </div>
+</section>
+
+<!-- NEWSLETTER -->
+<section class="py-20 bg-[var(--panel)]">
+  <div class="max-w-2xl mx-auto px-5 md:px-8 text-center" data-aos="zoom-in">
+    <h2 class="font-display text-3xl font-bold mb-3">Get the schedule drops first.</h2>
+    <p class="text-[var(--paper)]/60 mb-6">Speaker announcements and early-bird windows, straight to your inbox.</p>
+    <form @submit.prevent="subscribed=true" class="flex flex-col sm:flex-row gap-3 max-w-md mx-auto">
+      <input type="email" required placeholder="you@company.com" class="flex-1 bg-[var(--panel-2)] hairline border rounded px-4 py-3 focus:outline-none">
+      <button type="submit" class="btn-primary rounded px-6 py-3 font-semibold" x-text="subscribed ? 'Subscribed ✓' : 'Notify me'"></button>
+    </form>
+  </div>
+</section>
+
+<footer class="hairline border-t py-10">
+  <div class="max-w-7xl mx-auto px-5 md:px-8 flex flex-col md:flex-row justify-between gap-4 font-mono text-[11px] text-[var(--paper)]/45">
+    <span>© 2027 Cadence Summit · KTPO Convention Centre, Bengaluru</span>
+    <span>hello@cadencesummit.in</span>
+  </div>
+</footer>
+
+<!-- BOOKING MODAL -->
+<div x-show="bookingOpen" x-cloak class="fixed inset-0 z-[60] flex items-center justify-center p-5" style="background:rgba(16,19,28,0.75)" @click.self="bookingOpen=false">
+  <div class="bg-[var(--panel)] hairline border rounded-md w-full max-w-md p-7" x-show="bookingOpen" x-transition>
+    <template x-if="!confirmed">
+      <div>
+        <p class="font-mono text-[10px] uppercase tracking-widest text-[var(--amber)] mb-2">Confirm pass</p>
+        <h3 class="font-display text-2xl font-bold mb-5" x-text="tickets.find(t=>t.id===selectedTicket)?.name"></h3>
+        <p class="font-display text-2xl font-bold mb-6" x-text="'₹' + tickets.find(t=>t.id===selectedTicket)?.price"></p>
+        <input x-model="guestName" type="text" placeholder="Full name for your badge" class="w-full bg-[var(--panel-2)] hairline border rounded px-4 py-3 mb-3 focus:outline-none">
+        <input x-model="guestEmail" type="email" placeholder="Email" class="w-full bg-[var(--panel-2)] hairline border rounded px-4 py-3 mb-6 focus:outline-none">
+        <div class="flex gap-3">
+          <button @click="bookingOpen=false" class="btn-outline rounded flex-1 py-2.5 text-sm">Cancel</button>
+          <button @click="confirmBooking()" :disabled="!guestName || !guestEmail" class="btn-primary rounded flex-1 py-2.5 text-sm font-semibold disabled:opacity-40">Confirm & get badge</button>
+        </div>
+      </div>
+    </template>
+    <template x-if="confirmed">
+      <div class="text-center py-4">
+        <p class="font-mono text-[10px] uppercase tracking-widest text-[var(--teal)] mb-3">Badge ready</p>
+        <h3 class="font-display text-2xl font-bold mb-2" x-text="'See you there, ' + guestName.split(' ')[0] + '.'"></h3>
+        <p class="text-sm text-[var(--paper)]/60 mb-6" x-text="'#CD-' + badgeId + ' · sent to ' + guestEmail"></p>
+        <button @click="bookingOpen=false" class="btn-outline rounded px-6 py-2.5 text-sm">Done</button>
+      </div>
+    </template>
+  </div>
+</div>
+
+<script>
+function app(){
+  return {
+    activeDay:'d1', selectedTicket:'pro', bookingOpen:false, confirmed:false,
+    guestName:'', guestEmail:'', subscribed:false, openFaq:0,
+    badgeId: Math.floor(1000+Math.random()*8999),
+    countdownUnits:[
+      {label:'Days', value:'00'}, {label:'Hours', value:'00'},
+      {label:'Min', value:'00'}, {label:'Sec', value:'00'},
+    ],
+    days:[{id:'d1',label:'Day 1 · Mar 12'},{id:'d2',label:'Day 2 · Mar 13'},{id:'d3',label:'Day 3 · Mar 14'}],
+    schedules:{
+      d1:[
+        {time:'09:00', spanLabel:'Opening keynote — Main Hall'},
+        {time:'10:30', systems:{title:'Designing for a decade of scale',speaker:'Ananya Rao, Northbeam'}, design:{title:'The design system nobody maintains',speaker:'Devika Iyer, Verge'}, product:{title:'Roadmaps that survive contact',speaker:'Rohan Mehta, Latitude'}},
+        {time:'11:30', systems:{title:'Queues, retries, and regret',speaker:'Kabir Sethi, Kernel&Co'}, design:{title:'Motion as information',speaker:'Sara Thomas, Fluent Labs'}, product:{title:'Saying no to good ideas',speaker:'Neha Kapoor, Latitude'}},
+        {time:'13:00', spanLabel:'Lunch & expo floor'},
+        {time:'14:30', systems:{title:'Postgres at 40 million rows',speaker:'Vikram Nair, Northbeam'}, design:{title:'Typography for dense data',speaker:'Alia Khan, Verge'}, product:{title:'Pricing as a design surface',speaker:'Yash Malhotra, Kernel&Co'}},
+        {time:'16:00', systems:{title:'On-call that doesn\'t burn out teams',speaker:'Priya Das, Fluent Labs'}, design:{title:'Prototyping in the browser',speaker:'Farah Ali, Northbeam'}, product:{title:'Metrics that lie to you',speaker:'Arjun Bose, Verge'}},
+      ],
+      d2:[
+        {time:'09:00', spanLabel:'Workshops — breakout rooms'},
+        {time:'10:30', systems:{title:'Event-driven architecture, live',speaker:'Ishaan Grover, Latitude'}, design:{title:'Building a token pipeline',speaker:'Meera Pillai, Kernel&Co'}, product:{title:'Interviewing without theatre',speaker:'Tanvi Shah, Fluent Labs'}},
+        {time:'11:30', systems:{title:'The cost of a microservice',speaker:'Aditya Rao, Verge'}, design:{title:'Accessible by default',speaker:'Zara Ahmed, Northbeam'}, product:{title:'Shipping under uncertainty',speaker:'Karan Joshi, Latitude'}},
+        {time:'13:00', spanLabel:'Lunch & expo floor'},
+        {time:'14:30', systems:{title:'Observability that engineers trust',speaker:'Nikhil Bhatt, Fluent Labs'}, design:{title:'Design critique that works',speaker:'Ritu Menon, Kernel&Co'}, product:{title:'Growth without dark patterns',speaker:'Sameer Khanna, Northbeam'}},
+        {time:'16:00', spanLabel:'Lightning talks — Main Hall'},
+      ],
+      d3:[
+        {time:'09:00', spanLabel:'Panel: the next decade of tooling'},
+        {time:'10:30', systems:{title:'Rewriting the payments core',speaker:'Divya Suresh, Latitude'}, design:{title:'Design ops at 40 people',speaker:'Omar Farooq, Verge'}, product:{title:'From feature factory to bets',speaker:'Isha Reddy, Kernel&Co'}},
+        {time:'11:30', systems:{title:'Rust for the rest of us',speaker:'Manav Kohli, Northbeam'}, design:{title:'Illustration as brand system',speaker:'Leela Nambiar, Fluent Labs'}, product:{title:'The last responsible moment',speaker:'Varun Chadha, Verge'}},
+        {time:'13:00', spanLabel:'Closing lunch'},
+        {time:'14:30', spanLabel:'Closing keynote & awards — Main Hall'},
+      ],
+    },
+    tickets:[
+      {id:'general', name:'General', desc:'Full three-day access to all tracks.', price:'8,999', priceNote:'', badge:'', features:['All 3 days, all tracks','Expo floor access','Lunch included','Session recordings after']},
+      {id:'pro', name:'Pro Pass', desc:'General, plus workshops and lounge.', price:'16,499', priceNote:'', badge:'Most popular', features:['Everything in General','4 hands-on workshops','Speaker lounge access','Priority seating','1-year talk archive']},
+      {id:'team', name:'Team (5-pack)', desc:'Five Pro passes, one invoice.', price:'72,000', priceNote:'', badge:'Best value', features:['5 × Pro Pass','Dedicated team badge desk','Shared expo meeting slot','Consolidated GST invoice']},
+    ],
+    speakers:[
+      {name:'Ananya Rao', role:'Staff Eng, Northbeam', initials:'AR', color:'#FFB547', track:'Systems', trackColor:'#3FB8AF'},
+      {name:'Devika Iyer', role:'Design Lead, Verge', initials:'DI', color:'#3FB8AF', track:'Design', trackColor:'#FF6B57'},
+      {name:'Rohan Mehta', role:'VP Product, Latitude', initials:'RM', color:'#FF6B57', track:'Product', trackColor:'#FFB547'},
+      {name:'Kabir Sethi', role:'Principal Eng, Kernel&Co', initials:'KS', color:'#FFB547', track:'Systems', trackColor:'#3FB8AF'},
+      {name:'Sara Thomas', role:'Design Director, Fluent Labs', initials:'ST', color:'#3FB8AF', track:'Design', trackColor:'#FF6B57'},
+      {name:'Neha Kapoor', role:'Head of Product, Latitude', initials:'NK', color:'#FF6B57', track:'Product', trackColor:'#FFB547'},
+      {name:'Vikram Nair', role:'Distinguished Eng, Northbeam', initials:'VN', color:'#FFB547', track:'Systems', trackColor:'#3FB8AF'},
+      {name:'Alia Khan', role:'Senior Designer, Verge', initials:'AK', color:'#3FB8AF', track:'Design', trackColor:'#FF6B57'},
+    ],
+    faqs:[
+      {q:'Can I switch ticket types after booking?', a:'Yes — email hello@cadencesummit.in with your badge ID and we\'ll adjust the difference before the event.'},
+      {q:'Are sessions recorded?', a:'All Main Hall and track sessions are recorded. General and Pro passes get 30 days and 1 year of archive access respectively.'},
+      {q:'Is there a student rate?', a:'Yes, a discounted student rate is available with a valid ID — contact us directly, it\'s not sold on this page.'},
+      {q:'What if I lose my QR badge email?', a:'Your badge can be resent instantly from the confirmation page, or regenerated at any help desk on-site with photo ID.'},
+      {q:'Is the venue accessible?', a:'KTPO Convention Centre is fully wheelchair accessible, with reserved seating in every hall — flag it at registration.'},
+    ],
+    get currentSchedule(){ return this.schedules[this.activeDay]; },
+    get qrPattern(){
+      let cells = '';
+      let seed = this.badgeId;
+      for(let i=0;i<81;i++){
+        seed = (seed * 9301 + 49297) % 233280;
+        const on = (seed / 233280) > 0.5;
+        cells += `<div class="qr-cell ${on ? '' : 'off'}"></div>`;
+      }
+      return cells;
+    },
+    scrollTo(id){ document.getElementById(id).scrollIntoView({behavior:'smooth', block:'start'}); },
+    confirmBooking(){ this.confirmed = true; },
+    startCountdown(){
+      const target = new Date('2027-03-12T09:00:00+05:30').getTime();
+      const tick = () => {
+        const now = Date.now();
+        const diff = Math.max(0, target - now);
+        const d = Math.floor(diff / 86400000);
+        const h = Math.floor((diff % 86400000) / 3600000);
+        const m = Math.floor((diff % 3600000) / 60000);
+        const s = Math.floor((diff % 60000) / 1000);
+        this.countdownUnits[0].value = String(d).padStart(2,'0');
+        this.countdownUnits[1].value = String(h).padStart(2,'0');
+        this.countdownUnits[2].value = String(m).padStart(2,'0');
+        this.countdownUnits[3].value = String(s).padStart(2,'0');
+      };
+      tick();
+      setInterval(tick, 1000);
+    },
+    init(){
+      AOS.init({ duration:600, once:true, offset:40 });
+      this.startCountdown();
+    }
+  }
+}
+</script>
+
+</body>
+</html>
